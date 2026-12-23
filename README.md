@@ -266,5 +266,5 @@ Because this is a Single Page Application (SPA), direct visits or page refreshes
 
 ## Project Links
 
-- [Live Website](YOUR_DEPLOYED_WEBSITE_URL)
+- [Live Website](https://employee-management-system-zpn6.onrender.com)
 - [GitHub Repository](https://github.com/arashikagie/Employee-Management-System)
