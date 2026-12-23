@@ -225,3 +225,32 @@ Because this is a Single Page Application (SPA), direct visits or page refreshes
 | --- | --- | --- | --- | --- | --- |
 | **1. 5×5 Matrix, Assets & Threats** | 10 pts | **10** — Complete asset inventory (including any custom columns added), realistic threats/vulnerabilities, accurate `L × I` scores, and proper action thresholds. | **6** — Most assets and threats covered, but some custom columns, scores, or thresholds are incomplete. | **3** — Incomplete matrix, missing assets/custom columns, or incorrect `L × I` scoring. | **0** — Not submitted. |
 | **2. Justification & Defense** | 10 pts | **10** — Clear, well-reasoned explanation of *why* the plan and ratings were chosen; confidently defends prioritization and controls. | **6** — Basic explanation provided, but reasoning for specific scores or priorities is surface-level. | **3** — Minimal explanation or unable to defend Likelihood/Impact ratings. | **0** — Missing or no defense. |
+
+
+## BSCS - 3C
+
+### Members
+
+1. Sajonia, Daryl T.
+2. Dolohan, Julito
+3. Abao, Marc 
+4. Danico, Benz
+
+## Test Accounts
+
+### Administrator Account
+
+- username: darylsajonia23@gmail.com
+- password: user123
+- role: admin
+
+
+### Regular User Accounts
+
+
+1. Julito Dolohan
+- username: deepweb0909@gmail.com
+- password: user1234
+- role: regular user
+
+2. 

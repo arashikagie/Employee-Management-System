@@ -18,6 +18,52 @@ interface EmployeeListResponse {
 const sortByFirstName = (list: Employee[]) =>
     [...list].sort((a, b) => a.f_name.localeCompare(b.f_name))
 
+// Get the current access token before calling the secure Edge Function.
+async function getAccessToken() {
+    const { data, error } = await supabase.auth.getSession()
+
+    if (error) throw error
+
+    const session = data.session
+
+    if (!session?.access_token) {
+        throw new Error(
+            'Your session has expired. Please log in again.'
+        )
+    }
+
+    return session.access_token
+}
+
+// Call employee-secure with the current user's access token.
+async function callEmployeeFunction<T>(
+    body: Record<string, unknown>
+): Promise<T> {
+    const accessToken = await getAccessToken()
+
+    const { data, error } =
+        await supabase.functions.invoke<T>(
+            'employee-secure',
+            {
+                body,
+                headers: {
+                    Authorization: `Bearer ${accessToken}`
+                }
+            }
+        )
+
+    if (error) {
+        console.error('Employee Edge Function error:', error)
+        throw error
+    }
+
+    if (!data) {
+        throw new Error('The server returned no response.')
+    }
+
+    return data
+}
+
 export function useEmployees(isAdmin: boolean) {
     const [employees, setEmployees] = useState<Employee[]>([])
     const [loading, setLoading] = useState(true)
@@ -32,17 +78,12 @@ export function useEmployees(isAdmin: boolean) {
                 let employeeList: Employee[]
 
                 if (isAdmin) {
-                    const { data, error } =
-                        await supabase.functions.invoke<EmployeeListResponse>(
-                            'employee-secure',
-                            {
-                                body: { action: 'list' }
-                            }
-                        )
+                    const data =
+                        await callEmployeeFunction<EmployeeListResponse>({
+                            action: 'list'
+                        })
 
-                    if (error) throw error
-
-                    employeeList = data?.employees ?? []
+                    employeeList = data.employees ?? []
                 } else {
                     const { data, error } = await supabase
                         .from('ems-employees-public')
@@ -75,19 +116,15 @@ export function useEmployees(isAdmin: boolean) {
         if (!isAdmin) return
 
         try {
-            const { data, error } =
-                await supabase.functions.invoke<EmployeeResponse>(
-                    'employee-secure',
-                    {
-                        body: {
-                            action: 'create',
-                            values
-                        }
-                    }
-                )
+            const data =
+                await callEmployeeFunction<EmployeeResponse>({
+                    action: 'create',
+                    values
+                })
 
-            if (error) throw error
-            if (!data?.employee) throw new Error('No employee returned.')
+            if (!data.employee) {
+                throw new Error('No employee returned.')
+            }
 
             setEmployees(prev =>
                 sortByFirstName([...prev, data.employee])
@@ -100,11 +137,13 @@ export function useEmployees(isAdmin: boolean) {
             )
         } catch (error) {
             console.error('Failed to add employee:', error)
+
             notifyTransaction(
                 false,
                 'Employee added',
                 'Failed to add employee'
             )
+
             throw error
         }
     }
@@ -116,20 +155,16 @@ export function useEmployees(isAdmin: boolean) {
         if (!isAdmin) return
 
         try {
-            const { data, error } =
-                await supabase.functions.invoke<EmployeeResponse>(
-                    'employee-secure',
-                    {
-                        body: {
-                            action: 'update',
-                            id,
-                            values
-                        }
-                    }
-                )
+            const data =
+                await callEmployeeFunction<EmployeeResponse>({
+                    action: 'update',
+                    id,
+                    values
+                })
 
-            if (error) throw error
-            if (!data?.employee) throw new Error('No employee returned.')
+            if (!data.employee) {
+                throw new Error('No employee returned.')
+            }
 
             setEmployees(prev =>
                 sortByFirstName(
@@ -146,11 +181,13 @@ export function useEmployees(isAdmin: boolean) {
             )
         } catch (error) {
             console.error('Failed to update employee:', error)
+
             notifyTransaction(
                 false,
                 'Employee updated',
                 'Failed to update employee'
             )
+
             throw error
         }
     }
@@ -159,17 +196,10 @@ export function useEmployees(isAdmin: boolean) {
         if (!isAdmin) return
 
         try {
-            const { error } = await supabase.functions.invoke(
-                'employee-secure',
-                {
-                    body: {
-                        action: 'delete',
-                        id
-                    }
-                }
-            )
-
-            if (error) throw error
+            await callEmployeeFunction({
+                action: 'delete',
+                id
+            })
 
             setEmployees(prev =>
                 prev.filter(emp => emp.id !== id)
@@ -182,11 +212,13 @@ export function useEmployees(isAdmin: boolean) {
             )
         } catch (error) {
             console.error('Failed to delete employee:', error)
+
             notifyTransaction(
                 false,
                 'Employee deleted',
                 'Failed to delete employee'
             )
+
             throw error
         }
     }
