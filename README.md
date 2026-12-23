@@ -253,4 +253,18 @@ Because this is a Single Page Application (SPA), direct visits or page refreshes
 - password: user1234
 - role: regular user
 
-2. 
+2. Marc Abao
+- username: abaomarc11@gmail.com
+- password: user12345
+- role: regular user
+
+3. Benz Danico
+- username: danicobenz35@gmail.com
+- password: user123456
+- role: regular user
+
+
+## Project Links
+
+- [Live Website](YOUR_DEPLOYED_WEBSITE_URL)
+- [GitHub Repository](https://github.com/arashikagie/Employee-Management-System)
